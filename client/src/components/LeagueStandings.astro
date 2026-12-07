@@ -8,7 +8,7 @@ type Props = {
 
 const { standings, error = "" } = Astro.props;
 const hasTeams = Boolean(standings?.groups.some((group) => group.teams.length > 0));
-const highlightedTeamIds = new Set([159]);
+const highlightedTeamIds = new Set([159, 6722]);
 const highlightedTeamNames = new Set(["Unlucky Boys", "Unlucky Boys HC", "YMCA Esports"]);
 
 function formatPercent(value: number | null) {

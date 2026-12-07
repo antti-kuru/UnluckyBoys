@@ -67,7 +67,7 @@ export const seasonFinishes: SeasonFinish[] = [
   }
 ];
 
-const historyText = `The Unlucky Boys brand was founded in 2017 by the trio Anhel_Kuru, Iilmarii, and Jm98II. The journey began in ECL 4 Pro, where the team finished fourth in its group during the regular season. Their playoff run ended in the quarterfinals against the highly experienced and skilled Swedish team Sjukstugan. It was a solid debut season for the team.
+const historyText = `The Unlucky Boys brand was founded in 2017 by the trio Anhel_Kuru, iilmarii, and jm98II. The journey began in ECL 4 Pro, where the team finished fourth in its group during the regular season. Their playoff run ended in the quarterfinals against the highly experienced and skilled Swedish team Sjukstugan. It was a solid debut season for the team.
 
 After a relatively successful first season, the Unlucky Boys organization was hungry for glory. In the following ECL 5 Pro season, the team topped its group in the regular season. With the playoff experience gained from the previous season, UB was able to reach the Pro Finals, where it faced Evolution.
 

@@ -25,7 +25,7 @@ try {
 }
 
 try {
-  standings = await serverApi<LeagueStandingsType>("/league-standings/250");
+  standings = await serverApi<LeagueStandingsType>("/league-standings/540");
 } catch (caught) {
   standingsError =
     caught instanceof Error
@@ -35,8 +35,8 @@ try {
 
 try {
   const [upcomingResponse, playedResponse] = await Promise.all([
-    serverApi<TeamSchedule>("/team-schedule/250/159?status=unplayed"),
-    serverApi<TeamSchedule>("/team-schedule/250/159?status=played"),
+    serverApi<TeamSchedule>("/team-schedule/540/6722?status=unplayed"),
+    serverApi<TeamSchedule>("/team-schedule/540/6722?status=played"),
   ]);
   upcomingSchedule = {
     ...upcomingResponse,

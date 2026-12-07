@@ -136,11 +136,11 @@ main {
 }
 
 .content-tight-page main {
-  width: min(980px, calc(100% - 2rem));
+  width: min(1120px, calc(100% - 2rem));
 }
 
 .article-tight-page main {
-  width: min(980px, calc(100% - 2rem));
+  width: min(1120px, calc(100% - 2rem));
 }
 
 .home-grid,
@@ -153,7 +153,7 @@ main {
 }
 
 .home-grid {
-  grid-template-columns: minmax(0, 0.9fr) minmax(420px, 0.42fr);
+  grid-template-columns: minmax(0, 0.9fr) minmax(460px, 0.42fr);
   gap: 1.25rem;
 }
 
@@ -175,7 +175,7 @@ main {
 }
 
 .home-content {
-  width: min(980px, 100%);
+  width: min(1120px, 100%);
   margin: 0 auto;
 }
 
@@ -654,7 +654,7 @@ main {
 
 .schedule-row {
   display: grid;
-  grid-template-columns: minmax(82px, 0.55fr) minmax(0, 1.45fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 0.65rem;
   align-items: center;
   padding: 0.7rem;
@@ -664,7 +664,7 @@ main {
 }
 
 .schedule-row-played {
-  grid-template-columns: minmax(82px, 0.55fr) minmax(0, 1.45fr);
+  grid-template-columns: auto minmax(0, 1fr);
 }
 
 .schedule-time {
@@ -707,7 +707,7 @@ main {
 }
 
 .schedule-team strong {
-  min-width: 0;
+  min-width: 3ch;
   overflow: hidden;
   color: #ffffff;
   font-size: 0.95rem;
