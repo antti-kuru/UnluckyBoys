@@ -63,7 +63,7 @@ const achievementSchema = z.object({
 
 const playerImageSchema = z.union([
   z.string().url(),
-  z.string().regex(/^\/(?:brand|players)\/[a-zA-Z0-9._/-]+$/)
+  z.string().regex(/^\/(?:brand|players|api\/uploads\/players)\/[a-zA-Z0-9._-]+$/)
 ]);
 
 const playerSchema = z.object({
@@ -272,6 +272,24 @@ adminRoutes.post("/players", async (c) => {
   return c.json(result.rows[0], 201);
 });
 
+adminRoutes.get("/players/:slug", async (c) => {
+  const result = await query(
+    `select slug, name, nickname, position, jersey_number as "number", nationality,
+            captain, alternate_captain as "alternateCaptain", image_url as "imageUrl",
+            bio, active, roster_order as "rosterOrder", sportsgamer_url as "sportsGamerUrl"
+     from players where slug = $1`,
+    [c.req.param("slug")]
+  );
+  const player = result.rows[0];
+  if (!player) return c.json({ error: "Player not found" }, 404);
+  return c.json({
+    ...player,
+    captain: Boolean(player.captain),
+    alternateCaptain: Boolean(player.alternateCaptain),
+    active: Boolean(player.active)
+  });
+});
+
 adminRoutes.put("/players/:slug", async (c) => {
   const payload = playerSchema.parse(await c.req.json());
   const result = await query(
@@ -297,6 +315,7 @@ adminRoutes.put("/players/:slug", async (c) => {
     ]
   );
   if (!result.rows[0]) badRequest("Player not found");
+  await deleteCacheKeys(["records:all-time", `player-stats:${c.req.param("slug")}`]);
   return c.json(result.rows[0]);
 });
 
