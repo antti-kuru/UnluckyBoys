@@ -31,7 +31,8 @@ function bindValue(value: unknown): SQLInputValue {
 
 function normalizeSql(sql: string) {
   return sql
-    .replace(/\$(\d+)/g, "?")
+    // Keep the parameter number: "$2" becomes "?2", so "where slug=$1" placed last still binds the first value.
+    .replace(/\$(\d+)/g, "?$1")
     .replace(/\bnow\(\)/gi, "datetime('now')")
     .replace(/datetime\('now'\)\s*\+\s*interval\s+'14 days'/gi, "datetime('now', '+14 days')")
     .replace(/datetime\('now'\)\s*-\s*interval\s+'(\d+)\s+days?'/gi, "datetime('now', '-$1 days')")
