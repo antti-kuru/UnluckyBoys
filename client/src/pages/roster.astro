@@ -1,5 +1,6 @@
 ---
 import PlayerCard from "@components/PlayerCard.astro";
+import PlayerEditor from "@components/PlayerEditor.astro";
 import SiteLayout from "@layouts/SiteLayout.astro";
 import { serverApi } from "@lib/api";
 import type { Player } from "@lib/types";
@@ -45,4 +46,5 @@ const rosterGroups = [
       </section>
     ))}
   </div>
+  <PlayerEditor />
 </SiteLayout>

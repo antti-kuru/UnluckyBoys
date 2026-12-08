@@ -1,0 +1,204 @@
+<dialog class="player-editor" data-player-editor>
+  <form class="admin-form" data-player-edit-form>
+    <div class="player-editor-head">
+      <h2>Edit player</h2>
+      <button class="command secondary-command" type="button" data-editor-close>Close</button>
+    </div>
+    <section class="notice error" data-editor-message hidden></section>
+    <label>Name<input name="name" required /></label>
+    <label>Nickname<input name="nickname" /></label>
+    <div class="player-editor-row">
+      <label>
+        Position
+        <select name="position">
+          <option value="C">C</option>
+          <option value="LW">LW</option>
+          <option value="RW">RW</option>
+          <option value="LD">LD</option>
+          <option value="RD">RD</option>
+          <option value="G">G</option>
+        </select>
+      </label>
+      <label>Number<input name="number" type="number" min="0" max="99" required /></label>
+      <label>Nationality<input name="nationality" /></label>
+    </div>
+    <label>
+      Captaincy
+      <select name="captainRole">
+        <option value="none">None</option>
+        <option value="captain">Captain</option>
+        <option value="alternate">Alternate captain</option>
+      </select>
+    </label>
+    <label>Player image</label>
+    <div class="player-editor-image">
+      <img data-editor-preview alt="Player image preview" hidden />
+      <label class="command secondary-command player-editor-upload">
+        Upload new image
+        <input data-editor-image type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden />
+      </label>
+    </div>
+    <input name="imageUrl" type="hidden" />
+    <label>SportsGamer URL<input name="sportsGamerUrl" /></label>
+    <label>Bio<textarea name="bio" rows="8"></textarea></label>
+    <div class="player-editor-row">
+      <label>Roster order<input name="rosterOrder" type="number" min="0" /></label>
+      <label class="checkbox-label"><input name="active" type="checkbox" />Active roster (unchecked = Hall of Fame)</label>
+    </div>
+    <button class="command" type="submit" data-editor-save>Save changes</button>
+  </form>
+</dialog>
+
+<script>
+  import { api, putJson, uploadImage } from "@lib/api";
+
+  type EditablePlayer = {
+    slug: string;
+    name: string;
+    nickname: string | null;
+    position: string;
+    number: number;
+    nationality: string | null;
+    captain: boolean;
+    alternateCaptain: boolean;
+    imageUrl: string | null;
+    bio: string;
+    active: boolean;
+    rosterOrder: number;
+    sportsGamerUrl: string | null;
+  };
+
+  const dialog = document.querySelector<HTMLDialogElement>("[data-player-editor]");
+  const form = document.querySelector<HTMLFormElement>("[data-player-edit-form]");
+  const message = document.querySelector<HTMLElement>("[data-editor-message]");
+  const preview = document.querySelector<HTMLImageElement>("[data-editor-preview]");
+  const imageInput = document.querySelector<HTMLInputElement>("[data-editor-image]");
+  const saveButton = document.querySelector<HTMLButtonElement>("[data-editor-save]");
+  let editingSlug = "";
+
+  function field(name: string) {
+    return form?.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | null;
+  }
+
+  function showError(text: string) {
+    if (!message) return;
+    message.textContent = text;
+    message.hidden = !text;
+  }
+
+  function setPreview(url: string) {
+    if (!preview) return;
+    preview.hidden = !url;
+    if (url) preview.src = url;
+    else preview.removeAttribute("src");
+  }
+
+  function fillForm(player: EditablePlayer) {
+    const values: Record<string, string> = {
+      name: player.name,
+      nickname: player.nickname ?? "",
+      position: player.position.toUpperCase(),
+      number: String(player.number),
+      nationality: player.nationality ?? "",
+      captainRole: player.captain ? "captain" : player.alternateCaptain ? "alternate" : "none",
+      imageUrl: player.imageUrl ?? "",
+      sportsGamerUrl: player.sportsGamerUrl ?? "",
+      bio: player.bio ?? "",
+      rosterOrder: String(player.rosterOrder)
+    };
+    const position = field("position");
+    if (position instanceof HTMLSelectElement && ![...position.options].some((option) => option.value === values.position)) {
+      position.add(new Option(values.position, values.position));
+    }
+    for (const [name, value] of Object.entries(values)) {
+      const input = field(name);
+      if (input) input.value = value;
+    }
+    const active = field("active");
+    if (active instanceof HTMLInputElement) active.checked = player.active;
+    setPreview(player.imageUrl ?? "");
+  }
+
+  function readForm() {
+    const value = (name: string) => field(name)?.value.trim() ?? "";
+    const captainRole = value("captainRole");
+    const active = field("active");
+    return {
+      name: value("name"),
+      nickname: value("nickname"),
+      position: value("position"),
+      number: Number(value("number")),
+      nationality: value("nationality"),
+      captain: captainRole === "captain",
+      alternateCaptain: captainRole === "alternate",
+      imageUrl: value("imageUrl"),
+      sportsGamerUrl: value("sportsGamerUrl"),
+      bio: value("bio"),
+      rosterOrder: Number(value("rosterOrder") || "0"),
+      active: active instanceof HTMLInputElement ? active.checked : true
+    };
+  }
+
+  async function openEditor(slug: string) {
+    if (!dialog) return;
+    showError("");
+    try {
+      const player = await api<EditablePlayer>(`/admin/players/${encodeURIComponent(slug)}`);
+      editingSlug = player.slug;
+      fillForm(player);
+      dialog.showModal();
+    } catch (caught) {
+      alert(caught instanceof Error ? caught.message : "Could not load player.");
+    }
+  }
+
+  imageInput?.addEventListener("change", async () => {
+    const image = imageInput.files?.[0];
+    if (!image) return;
+    showError("");
+    if (saveButton) saveButton.disabled = true;
+    try {
+      const result = await uploadImage("/admin/uploads/players", image);
+      const urlInput = field("imageUrl");
+      if (urlInput) urlInput.value = result.url;
+      setPreview(result.url);
+    } catch (caught) {
+      showError(caught instanceof Error ? caught.message : "Image upload failed.");
+    } finally {
+      imageInput.value = "";
+      if (saveButton) saveButton.disabled = false;
+    }
+  });
+
+  form?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!editingSlug) return;
+    showError("");
+    if (saveButton) saveButton.disabled = true;
+    try {
+      await putJson(`/admin/players/${encodeURIComponent(editingSlug)}`, readForm());
+      window.location.reload();
+    } catch (caught) {
+      showError(caught instanceof Error ? caught.message : "Saving failed.");
+      if (saveButton) saveButton.disabled = false;
+    }
+  });
+
+  document.querySelector("[data-editor-close]")?.addEventListener("click", () => dialog?.close());
+
+  document.addEventListener("click", (event) => {
+    const button = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-edit-player]");
+    if (button?.dataset.editPlayer) void openEditor(button.dataset.editPlayer);
+  });
+
+  api<{ admin: unknown }>("/admin/auth/me")
+    .then((result) => {
+      if (!result.admin) return;
+      document.querySelectorAll<HTMLButtonElement>("[data-edit-player]").forEach((button) => {
+        button.hidden = false;
+      });
+    })
+    .catch(() => {
+      // Edit buttons stay hidden if the session check fails.
+    });
+</script>

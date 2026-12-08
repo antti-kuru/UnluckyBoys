@@ -16,6 +16,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
   min-width: 320px;
@@ -1660,4 +1664,67 @@ footer {
   .records {
     grid-template-columns: 1fr;
   }
+}
+
+.player-card-wrap {
+  position: relative;
+  display: grid;
+}
+
+.player-edit-button {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  min-height: 34px;
+  padding: 0.4rem 0.8rem;
+}
+
+.player-editor {
+  width: min(640px, calc(100% - 2rem));
+  max-height: calc(100vh - 2rem);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #ffffff;
+}
+
+.player-editor::backdrop {
+  background: rgba(0, 0, 0, 0.75);
+}
+
+.player-editor .admin-form {
+  background: var(--surface);
+}
+
+.player-editor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.player-editor-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.8rem;
+  align-items: end;
+}
+
+.player-editor-image {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.player-editor-image img {
+  width: 96px;
+  height: 96px;
+  border-radius: 8px;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.player-editor-upload {
+  display: inline-flex;
+  cursor: pointer;
 }

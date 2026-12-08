@@ -11,16 +11,21 @@ const isCaptain = Boolean(player.captain);
 const isAlternateCaptain = Boolean(player.alternateCaptain);
 ---
 
-<a class="player-card" href={`/players/${player.slug}`}>
-  {player.imageUrl ? (
-    <img src={player.imageUrl} alt={player.name} />
-  ) : (
-    <div class="player-placeholder">{playerInitials(player.name)}</div>
-  )}
-  <span class="card-meta">#{player.number} · {player.position} · {player.nationality || "FIN"}</span>
-  <strong>{player.name}</strong>
-  {player.nickname && <em>{player.nickname}</em>}
-  {(isCaptain || isAlternateCaptain) && (
-    <small class="captain-badge">{isCaptain ? "C" : "A"}</small>
-  )}
-</a>
+<div class="player-card-wrap">
+  <a class="player-card" href={`/players/${player.slug}`}>
+    {player.imageUrl ? (
+      <img src={player.imageUrl} alt={player.name} />
+    ) : (
+      <div class="player-placeholder">{playerInitials(player.name)}</div>
+    )}
+    <span class="card-meta">#{player.number} · {player.position} · {player.nationality || "FIN"}</span>
+    <strong>{player.name}</strong>
+    {player.nickname && <em>{player.nickname}</em>}
+    {(isCaptain || isAlternateCaptain) && (
+      <small class="captain-badge">{isCaptain ? "C" : "A"}</small>
+    )}
+  </a>
+  <button class="command player-edit-button" type="button" data-edit-player={player.slug} hidden>
+    Edit
+  </button>
+</div>
