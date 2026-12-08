@@ -1473,10 +1473,15 @@ footer {
   }
 
   .schedule-row,
-  .schedule-row-full {
+  .schedule-row-full,
+  .schedule-row-full.schedule-row-played {
     grid-template-columns: 1fr;
     gap: 0.5rem;
     padding: 0.55rem;
+  }
+
+  .schedule-row-full .schedule-status {
+    justify-self: center;
   }
 
   .schedule-row-full .schedule-time {
