@@ -1728,3 +1728,34 @@ footer {
   display: inline-flex;
   cursor: pointer;
 }
+
+.news-card-wrap {
+  position: relative;
+  display: grid;
+}
+
+.news-edit-button {
+  min-height: 34px;
+  padding: 0.4rem 0.8rem;
+}
+
+.news-card-wrap .news-edit-button {
+  position: absolute;
+  top: 1.6rem;
+  right: 1.6rem;
+}
+
+html:not([data-news-admin]) .news-edit-button {
+  display: none;
+}
+
+.article-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.player-editor-image img[src=""] {
+  display: none;
+}

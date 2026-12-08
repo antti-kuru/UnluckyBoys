@@ -202,7 +202,7 @@ adminRoutes.put("/news/:slug", async (c) => {
   const payload = newsSchema.parse(await c.req.json());
   const result = await query(
     `update news
-     set title=$2, summary=$3, body=$4, cover_image_url=$5, video_url=$6, published_at=$7, updated_at=now()
+     set title=$2, summary=$3, body=$4, cover_image_url=$5, video_url=$6, published_at=coalesce($7, published_at), updated_at=now()
      where slug=$1 returning *`,
     [
       c.req.param("slug"),
@@ -211,7 +211,7 @@ adminRoutes.put("/news/:slug", async (c) => {
       payload.body,
       payload.coverImageUrl,
       payload.videoUrl || null,
-      payload.publishedAt
+      payload.publishedAt ?? null
     ]
   );
   if (!result.rows[0]) badRequest("News article not found");

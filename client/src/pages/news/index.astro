@@ -1,5 +1,6 @@
 ---
 import NewsCard from "@components/NewsCard.astro";
+import NewsEditor from "@components/NewsEditor.astro";
 import SiteLayout from "@layouts/SiteLayout.astro";
 import { serverApi } from "@lib/api";
 import type { News } from "@lib/types";
@@ -24,6 +25,7 @@ try {
     {news.map((article) => <NewsCard article={article} wide />)}
   </div>
   <button class="command" type="button" data-load-news data-offset={news.length}>Load more</button>
+  <NewsEditor />
 </SiteLayout>
 
 <script>
@@ -34,14 +36,23 @@ try {
   const list = document.querySelector<HTMLElement>("[data-news-list]");
   const button = document.querySelector<HTMLButtonElement>("[data-load-news]");
 
+  function escapeHtml(value: string) {
+    return value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
+  }
+
   function renderArticle(article: News) {
-    const image = article.coverImageUrl || "/brand/banner.png";
+    const image = escapeHtml(article.coverImageUrl || "/brand/banner.png");
+    const title = escapeHtml(article.title);
+    const slug = escapeHtml(article.slug);
     return `
-      <a class="card wide-card news-list-card" href="/news/${article.slug}">
-        <img src="${image}" alt="${article.title}" />
-        <h2>${article.title}</h2>
-        <time>${formatDate(article.publishedAt)}</time>
-      </a>
+      <div class="news-card-wrap">
+        <a class="card wide-card news-list-card" href="/news/${slug}">
+          <img src="${image}" alt="${title}" />
+          <h2>${title}</h2>
+          <time>${formatDate(article.publishedAt)}</time>
+        </a>
+        <button class="command news-edit-button" type="button" data-edit-news="${slug}">Edit</button>
+      </div>
     `;
   }
 

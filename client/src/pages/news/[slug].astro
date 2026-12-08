@@ -1,6 +1,7 @@
 ---
 export const prerender = false;
 
+import NewsEditor from "@components/NewsEditor.astro";
 import SiteLayout from "@layouts/SiteLayout.astro";
 import { serverApi } from "@lib/api";
 import { formatDate } from "@lib/format";
@@ -61,7 +62,10 @@ const articleVideo = article ? videoPreview(article.videoUrl || firstVideoUrl(ar
   {article && (
     <article class="article-page">
       <div class="article-body">
-        <h1>{article.title}</h1>
+        <div class="article-title-row">
+          <h1>{article.title}</h1>
+          <button class="command news-edit-button" type="button" data-edit-news={article.slug}>Edit</button>
+        </div>
         <p class="lead">{article.summary}</p>
         <img class="article-image" src={article.coverImageUrl || "/brand/banner.png"} alt={article.title} />
         <time>{formatDate(article.publishedAt)}</time>
@@ -80,4 +84,5 @@ const articleVideo = article ? videoPreview(article.videoUrl || firstVideoUrl(ar
       </div>
     </article>
   )}
+  {article && <NewsEditor />}
 </SiteLayout>

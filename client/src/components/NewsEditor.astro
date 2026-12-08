@@ -1,0 +1,127 @@
+<dialog class="player-editor" data-news-editor>
+  <form class="admin-form" data-news-edit-form>
+    <div class="player-editor-head">
+      <h2>Edit news</h2>
+      <button class="command secondary-command" type="button" data-news-editor-close>Close</button>
+    </div>
+    <section class="notice error" data-news-editor-message hidden></section>
+    <label>Title<input name="title" required /></label>
+    <label>Summary<input name="summary" required /></label>
+    <label>Body<textarea name="body" rows="12" required></textarea></label>
+    <label>News image</label>
+    <div class="player-editor-image">
+      <img data-news-editor-preview alt="News image preview" />
+      <label class="command secondary-command player-editor-upload">
+        Upload new image
+        <input data-news-editor-image type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden />
+      </label>
+    </div>
+    <input name="coverImageUrl" type="hidden" />
+    <label>Video URL<input name="videoUrl" type="url" placeholder="https://www.youtube.com/watch?v=..." /></label>
+    <button class="command" type="submit" data-news-editor-save>Save changes</button>
+  </form>
+</dialog>
+
+<script>
+  import { api, putJson, uploadImage } from "@lib/api";
+  import type { News } from "@lib/types";
+
+  const dialog = document.querySelector<HTMLDialogElement>("[data-news-editor]");
+  const form = document.querySelector<HTMLFormElement>("[data-news-edit-form]");
+  const message = document.querySelector<HTMLElement>("[data-news-editor-message]");
+  const preview = document.querySelector<HTMLImageElement>("[data-news-editor-preview]");
+  const imageInput = document.querySelector<HTMLInputElement>("[data-news-editor-image]");
+  const saveButton = document.querySelector<HTMLButtonElement>("[data-news-editor-save]");
+  let editingSlug = "";
+
+  function field(name: string) {
+    return form?.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement | null;
+  }
+
+  function value(name: string) {
+    return field(name)?.value.trim() ?? "";
+  }
+
+  function showError(text: string) {
+    if (!message) return;
+    message.textContent = text;
+    message.hidden = !text;
+  }
+
+  function setImage(url: string) {
+    const input = field("coverImageUrl");
+    if (input) input.value = url;
+    if (preview) preview.src = url;
+  }
+
+  async function openEditor(slug: string) {
+    if (!dialog) return;
+    showError("");
+    try {
+      const article = await api<News>(`/news/${encodeURIComponent(slug)}`);
+      editingSlug = article.slug;
+      for (const name of ["title", "summary", "body", "videoUrl"] as const) {
+        const input = field(name);
+        if (input) input.value = article[name] ?? "";
+      }
+      setImage(article.coverImageUrl || "/brand/banner.png");
+      dialog.showModal();
+    } catch (caught) {
+      alert(caught instanceof Error ? caught.message : "Could not load article.");
+    }
+  }
+
+  imageInput?.addEventListener("change", async () => {
+    const image = imageInput.files?.[0];
+    if (!image) return;
+    showError("");
+    if (saveButton) saveButton.disabled = true;
+    try {
+      const result = await uploadImage("/admin/uploads/news", image);
+      setImage(result.url);
+    } catch (caught) {
+      showError(caught instanceof Error ? caught.message : "Image upload failed.");
+    } finally {
+      imageInput.value = "";
+      if (saveButton) saveButton.disabled = false;
+    }
+  });
+
+  form?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!editingSlug) return;
+    showError("");
+    if (saveButton) saveButton.disabled = true;
+    try {
+      await putJson(`/admin/news/${encodeURIComponent(editingSlug)}`, {
+        title: value("title"),
+        summary: value("summary"),
+        body: field("body")?.value ?? "",
+        coverImageUrl: value("coverImageUrl"),
+        videoUrl: value("videoUrl")
+      });
+      window.location.reload();
+    } catch (caught) {
+      showError(caught instanceof Error ? caught.message : "Saving failed.");
+      if (saveButton) saveButton.disabled = false;
+    }
+  });
+
+  document.querySelector("[data-news-editor-close]")?.addEventListener("click", () => dialog?.close());
+
+  document.addEventListener("click", (event) => {
+    const button = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-edit-news]");
+    if (!button?.dataset.editNews) return;
+    event.preventDefault();
+    void openEditor(button.dataset.editNews);
+  });
+
+  api<{ admin: unknown }>("/admin/auth/me")
+    .then((result) => {
+      // Edit buttons are shown by CSS once this flag is set, including cards added by "Load more".
+      if (result.admin) document.documentElement.dataset.newsAdmin = "true";
+    })
+    .catch(() => {
+      // Edit buttons stay hidden if the session check fails.
+    });
+</script>
